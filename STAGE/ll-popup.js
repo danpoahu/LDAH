@@ -304,6 +304,7 @@
                         if (v.archived === true) return;
                         // One-offs and Pacific partner (PIP) items are never public (2026-09-25).
                         if (v.isOneOff === true) return;
+                        if (v.active === false) return;   // hidden draft / paused in DAN (11-22)
                         if (typeof v.partnerIsland === 'string' && v.partnerIsland.trim() !== '') return;
                         if (v.homeRotation !== true) return;  // only what staff ticked
                         // Inside the app, never pop up the "get our app" flyer: they already have it (2026-10-20, Daniel).
@@ -319,7 +320,7 @@
                 snaps.forEach(function (snap) {
                     snap.forEach(function (doc) {
                         var v = doc.data() || {};
-                        if (v.archived === true || !v.imageUrl || _isAppPromo(v)) return;
+                        if (v.archived === true || v.active === false || !v.imageUrl || _isAppPromo(v)) return;
                         (Array.isArray(v.homeRotationDates) ? v.homeRotationDates : []).forEach(function (lbl) {
                             if (!_rotNotPast(_rotDateFromLabel(lbl))) return;   // skip a past ticked session
                             out.push({ id: doc.id + '::' + lbl, title: (v.title || 'LDAH') + ' — ' + lbl, image: v.imageUrl,
