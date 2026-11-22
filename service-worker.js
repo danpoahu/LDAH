@@ -1,5 +1,6 @@
 // Service Worker for LDAH Progressive Web App — LIVE
-const CACHE_NAME = 'ldah-v32';   // 2026-11-14 consent forms download on the screening request Mahalo screen
+const CACHE_NAME = 'ldah-v33';   // 2026-11-22 hide hidden drafts (active:false) in the app
+// prev:   // 2026-11-14 consent forms download on the screening request Mahalo screen
 const urlsToCache = [
   './',
   './index.html',

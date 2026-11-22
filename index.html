@@ -319,7 +319,7 @@
 
       <div class="st-foot-bar">
         <p>&copy; <span class="dynamic-year"></span> Leadership in Disabilities and Achievement of Hawaiʻi. All rights reserved.</p>
-        <p>Made with Aloha by <span class="hm-dp">DP Consulting</span> <span class="hm-ver">v49.2.11</span></p>
+        <p>Made with Aloha by <span class="hm-dp">DP Consulting</span> <span class="hm-ver">v49.2.13</span></p>
       </div>
     </footer>
     <!-- Our Offices card (phones + office locations) removed 2026-10-14: families use Contact Us -->
@@ -508,6 +508,11 @@
         if (!ev) return false;
         if (ev.archived === true) return false;
         if (ev.isOneOff === true) return false;
+        // Hidden draft / paused in DAN, or past its remove date: hidden on the
+        // website since 11-02, so hidden in the app too (11-22).
+        if (ev.active === false) return false;
+        if (typeof ev.removeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.removeDate) &&
+            new Date() >= new Date(ev.removeDate + 'T00:00:00')) return false;
         const pi = ev.partnerIsland;
         if (typeof pi === 'string' && pi.trim() !== '') return false;
         if (Array.isArray(pi) && pi.length > 0) return false;
