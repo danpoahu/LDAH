@@ -277,6 +277,8 @@
       return (start.getTime() - Date.now()) < RECURRING_SIGNUP_CUTOFF_HOURS * 60 * 60 * 1000;
     };
 
+    // Local-date YYYY-MM-DD, for the schedule 'Ends on' (endDate, inclusive) check.
+    const _schYmd = (x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'));
     const getOccurrencesInNext30Days = (schedules, cancelledDates) => {
       const today = new Date(); today.setHours(0,0,0,0);
       const end = new Date(today); end.setDate(end.getDate() + 30);
@@ -289,6 +291,7 @@
           const diff = (sch.dayOfWeek - d.getDay() + 7) % 7;
           d.setDate(d.getDate() + diff);
           while (d <= end) {
+            if (sch.endDate && _schYmd(d) > sch.endDate) break;   // schedule 'Ends on'
             if (!cancelledSet.has(d.toISOString().slice(0, 10))) {
               results.push({ date: new Date(d), schedule: sch });
             }
@@ -301,7 +304,7 @@
             const dayOffset = (sch.dayOfWeek - firstDow + 7) % 7;
             const nth = new Date(ref.getFullYear(), ref.getMonth(),
                                  1 + dayOffset + (sch.weekOfMonth - 1) * 7);
-            if (nth.getMonth() === ref.getMonth() && nth >= today && nth <= end && !cancelledSet.has(nth.toISOString().slice(0, 10)))
+            if (nth.getMonth() === ref.getMonth() && nth >= today && nth <= end && !(sch.endDate && _schYmd(nth) > sch.endDate) && !cancelledSet.has(nth.toISOString().slice(0, 10)))
               results.push({ date: nth, schedule: sch });
           }
         }
@@ -1862,6 +1865,7 @@
             const line = formatScheduleLine(sch);
             dates.forEach(d => {
               const iso = _isoLocal(d);
+              if (sch.endDate && iso > sch.endDate) return;   // schedule 'Ends on'
               const c = cancelFor(iso, sch.location);
               items.push({
                 key: prog.id + '|' + si + '|' + iso, iso, title: prog.title || 'Program',
