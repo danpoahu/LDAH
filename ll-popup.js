@@ -253,6 +253,7 @@
     // repeat back-to-back; pinned breaks ties. Counts live in one localStorage
     // map. (2026-08-23 — replaced the old "pinned shows every visit" behaviour.)
     var POPUP_VIEW_CAP = 2;
+    var EXCLUSIVE_VIEW_CAP = 3;
     var VIEWS_KEY = 'll_popup_views';
     function _views() { try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}'); } catch (e) { return {}; } }
     function viewCount(k) { return +(_views()[k] || 0); }
@@ -308,11 +309,13 @@
                         if (typeof v.partnerIsland === 'string' && v.partnerIsland.trim() !== '') return;
                         if (v.homeRotation !== true) return;  // only what staff ticked
                         // Inside the app, never pop up the "get our app" flyer: they already have it (2026-10-20, Daniel).
-                        if (_isAppPromo(v)) return;
+                        // ...unless it's an exclusive notice (e.g. the holiday closure flyer,
+                        // which happens to carry app links too). (2026-12-19)
+                        if (_isAppPromo(v) && v.homePopupExclusive !== true) return;
                         if (!v.imageUrl) return;              // nothing to show without a flyer
                         var _b = v.moveToPastDate || v.eventDate;
                         if (_b && !_rotNotPast(new Date(_b + 'T00:00:00'))) return;  // event has moved to Past
-                        out.push({ id: doc.id, title: v.title || 'LDAH', image: v.imageUrl, pinned: v.homePinned === true, flyer: (v.infoOnly === true || v.flyerOnly === true || v.isFlyerOnly === true) });
+                        out.push({ id: doc.id, title: v.title || 'LDAH', image: v.imageUrl, pinned: v.homePinned === true, exclusive: v.homePopupExclusive === true, flyer: (v.infoOnly === true || v.flyerOnly === true || v.isFlyerOnly === true) });
                     });
                 });
                 // Sessions ticked individually count as separate items, so two
@@ -351,6 +354,13 @@
     // layout that already exists, rather than inventing a second one.
     function rotationCampaign(items) {
         if (!items.length) return null;
+        // Exclusive pop-up (2026-12-19, matches W2): an item ticked
+        // homePopupExclusive is the ONLY pop-up for its first
+        // EXCLUSIVE_VIEW_CAP visits; after that the normal rotation returns
+        // without it.
+        var ex = items.filter(function (x) { return x.exclusive && viewCount(x.id) < EXCLUSIVE_VIEW_CAP; });
+        if (ex.length) return promoFrom(ex[0]);
+        items = items.filter(function (x) { return !x.exclusive; });
         var avail = items.filter(function (x) { return viewCount(x.id) < POPUP_VIEW_CAP; });
         if (!avail.length) return null;                       // every flyer hit its cap → no popup
         avail.sort(function (a, b) {
