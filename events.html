@@ -1814,7 +1814,10 @@
       const buildCalendarItems = (year, month) => {
         const items = [];
         const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-        events.filter(ev => isPubliclyListable(ev) && ev.homeOnly !== true && !_isAppPromo(ev)).forEach(ev => {
+        // Not before its display start date (2026-12-22): the lists held a flyer back until
+        // its startDate, the calendar did not.
+        const _notYet = ev => typeof ev.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.startDate) && new Date() < new Date(ev.startDate + 'T00:00:00');
+        events.filter(ev => isPubliclyListable(ev) && ev.homeOnly !== true && !_isAppPromo(ev) && !_notYet(ev)).forEach(ev => {
           const seen = {};
           const push = (iso, sub) => {
             if (!iso || iso.slice(0, 7) !== monthKey || seen[iso]) return;
